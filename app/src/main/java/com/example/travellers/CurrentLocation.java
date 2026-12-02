@@ -72,7 +72,7 @@ public class CurrentLocation extends AppCompatActivity {
             Location location = locationManager.getLastKnownLocation(s);
             System.out.println("showing location");
             if(location != null) {
-                coordinationTv.setText(location.getAltitude() + "\n" + location.getLatitude() + "\n" + location.getLongitude());
+                coordinationTv.setText("Altitude: " + location.getAltitude() + "\nLatitude: " + location.getLatitude() + "\nLongitude: " + location.getLongitude());
             }
             else
             {
