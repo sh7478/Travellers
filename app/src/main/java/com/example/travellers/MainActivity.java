@@ -36,4 +36,9 @@ public class MainActivity extends AppCompatActivity {
         Intent intent  = new Intent(this, CurrentLocation.class);
         startActivity(intent);
     }
+
+    public void map_and_distance(View view) {
+        Intent intent  = new Intent(this, MapAndDistance.class);
+        startActivity(intent);
+    }
 }

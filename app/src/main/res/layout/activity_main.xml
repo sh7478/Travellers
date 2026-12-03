@@ -35,7 +35,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:onClick="currentLocation"
-                android:text="Current Location Activity" />
+                android:text="Current Location" />
 
             <Space
                 android:layout_width="match_parent"
@@ -112,7 +112,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="Button" />
+                android:onClick="map_and_distance"
+                android:text="map and distnace" />
 
             <Space
                 android:layout_width="match_parent"
