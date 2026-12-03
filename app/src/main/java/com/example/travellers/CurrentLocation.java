@@ -26,19 +26,13 @@ public class CurrentLocation extends AppCompatActivity {
 
     LocationManager locationManager;
     TextView coordinationTv;
-    boolean allowed = false;
-    private final ActivityResultLauncher<String[]> permissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                if (result.containsValue(true)) {
-                    allowed = true;
-                } else {
-                    Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show();
-                }
-            });
+
 
     private final LocationListener locationListener = new LocationListener() {
         @Override
-        public void onLocationChanged(Location location) {}
+        public void onLocationChanged(Location location) {
+            coordinationTv.setText("Altitude: " + location.getAltitude() + "\nLatitude: " + location.getLatitude() + "\nLongitude: " + location.getLongitude());
+        }
         @Override
         public void onStatusChanged(String provider, int status, Bundle extras) {}
 
@@ -55,30 +49,36 @@ public class CurrentLocation extends AppCompatActivity {
         setContentView(R.layout.activity_current_location);
         coordinationTv = findViewById(R.id.coordinationTv);
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        permissionLauncher.launch(new String[]{
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-        });
     }
 
     public void showLocation(View view) {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 1F, locationListener);
+        if(locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+        {
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000L, 5F, locationListener);
+        }
+        else if(locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
+        {
+            locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, (long) 2000L, 5F, locationListener);
+        }
         List<String> providers = locationManager.getAllProviders();
+        Location best = null;
         for(String s : providers)
         {
             Location location = locationManager.getLastKnownLocation(s);
-            System.out.println("showing location");
-            if(location != null) {
-                coordinationTv.setText("Altitude: " + location.getAltitude() + "\nLatitude: " + location.getLatitude() + "\nLongitude: " + location.getLongitude());
-            }
-            else
-            {
-                System.out.println("no location");
-            }
+                if (location != null && (best == null || location.getTime() > best.getTime()))
+                {
+                    best = location;
+                }
         }
+        if (best != null) {
+            coordinationTv.setText("Altitude: " + best.getAltitude() + "\nLatitude: " + best.getLatitude() + "\nLongitude: " + best.getLongitude());
+        } else {
+            coordinationTv.setText("Waiting for location...");
+        }
+
     }
 
     @Override
