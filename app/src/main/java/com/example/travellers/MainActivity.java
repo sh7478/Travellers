@@ -39,7 +39,8 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         permissionLauncher.launch(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.INTERNET
         });
     }
 
@@ -50,6 +51,11 @@ public class MainActivity extends AppCompatActivity {
 
     public void map_and_distance(View view) {
         Intent intent  = new Intent(this, MapAndDistance.class);
+        startActivity(intent);
+    }
+
+    public void onTrace(View view) {
+        Intent intent  = new Intent(this, TraceLocation.class);
         startActivity(intent);
     }
 }
