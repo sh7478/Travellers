@@ -28,7 +28,10 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="5"
-            android:text="TextView" />
+            android:gravity="center"
+            android:text="Trace Location"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
         <Space
             android:layout_width="match_parent"
@@ -42,10 +45,11 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/button13"
+                android:id="@+id/traceBtn"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:onClick="onTrace"
                 android:text="Start" />
 
             <Space
@@ -58,6 +62,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:onClick="onUpload"
                 android:text="Upload" />
         </LinearLayout>
 
@@ -67,6 +72,7 @@
             android:layout_weight="10" />
 
         <ListView
+            android:id="@+id/locationLv"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="60" />
