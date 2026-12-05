@@ -22,6 +22,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+
 public class TraceLocation extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 100;
@@ -35,14 +37,18 @@ public class TraceLocation extends AppCompatActivity {
     boolean started = false;
     ListView locationLv;
     Button traceBtn;
+    ArrayList<String> locations;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_trace_location);
+        locations = new ArrayList<>();
         locationLv = findViewById(R.id.locationLv);
         traceBtn = findViewById(R.id.traceBtn);
-
+        adapter = new ArrayAdapter<>(this,
+                androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, locations);
+        locationLv.setAdapter(adapter);
     }
 
     @Override
@@ -107,9 +113,10 @@ public class TraceLocation extends AppCompatActivity {
     }
 
     public void onUpload(View view) {
-
-        adapter = new ArrayAdapter<>(this,
-                androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, LocationService.locations);
-        locationLv.setAdapter(adapter);
+        for(String location : LocationService.locations)
+        {
+            String id = FBref.refLocations.push().getKey();
+            FBref.refLocations.child(id).setValue(location);
+        }
     }
 }
