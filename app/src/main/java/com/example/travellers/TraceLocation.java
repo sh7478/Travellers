@@ -22,11 +22,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.ValueEventListener;
+
 import java.util.ArrayList;
 
 public class TraceLocation extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 100;
+    private int traceId;
     private ArrayAdapter<String> adapter;
     private final BroadcastReceiver locationReceiver = new BroadcastReceiver() {
         @Override
@@ -49,6 +55,7 @@ public class TraceLocation extends AppCompatActivity {
         adapter = new ArrayAdapter<>(this,
                 androidx.appcompat.R.layout.support_simple_spinner_dropdown_item, locations);
         locationLv.setAdapter(adapter);
+        traceId = 0;
     }
 
     @Override
@@ -100,6 +107,9 @@ public class TraceLocation extends AppCompatActivity {
         else
         {
             traceBtn.setText("Stop");
+            LocationService.locations.clear();
+            locations.clear();
+            adapter.notifyDataSetChanged();
             if (hasLocationPermission()) {
                 startLocationService();
             } else {
@@ -113,10 +123,39 @@ public class TraceLocation extends AppCompatActivity {
     }
 
     public void onUpload(View view) {
-        for(String location : LocationService.locations)
-        {
-            String id = FBref.refLocations.push().getKey();
-            FBref.refLocations.child(id).setValue(location);
+        traceId++;
+        int i = 1;
+        DatabaseReference session = FBref.refLocations.child(String.valueOf(traceId));
+        for (String s : LocationService.locations) {
+            session.child("locations").child(i + "").setValue(s);
+            i++;
         }
+        FBref.refLocations.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                locations.clear();
+                DataSnapshot ds = null;
+                for(DataSnapshot data : snapshot.getChildren())
+                {
+                    String key = (String) data.getKey();
+                    if(key.equals(traceId + ""))
+                    {
+                        ds = data;
+                    }
+                }
+                for(DataSnapshot point : ds.child("locations").getChildren())
+                {
+                    locations.add(point.getValue(String.class));
+                }
+                adapter.notifyDataSetChanged();
+            }
+
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+
     }
 }
