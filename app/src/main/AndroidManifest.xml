@@ -49,8 +49,12 @@
             android:name=".LocationService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location">
-        </service>
+            android:foregroundServiceType="location"></service>
+
+        <activity
+            android:name=".CapturePicture"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
