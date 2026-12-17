@@ -4,6 +4,7 @@ import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.View;
@@ -23,6 +24,9 @@ import com.google.android.gms.tasks.OnSuccessListener;
 
 import java.io.ByteArrayOutputStream;
 import com.google.firebase.firestore.Blob;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -32,6 +36,7 @@ public class CapturePicture extends AppCompatActivity {
     private static final int REQUEST_CAMERA = 302;
     ImageView imageView;
     TextView statusTv;
+    String lastFileName = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +51,7 @@ public class CapturePicture extends AppCompatActivity {
         try {
             startActivityForResult(si, REQUEST_CAMERA);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "No camera app found", Toast.LENGTH_SHORT).show();
+            statusTv.setText("No camera app found");
         }
     }
 
@@ -55,7 +60,7 @@ public class CapturePicture extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CAMERA && resultCode == RESULT_OK && data != null) {
             Bitmap image = (Bitmap) data.getExtras().get("data");
-            imageView.setImageBitmap(image);
+
             uploadBitmap(image);
         }
     }
@@ -88,18 +93,44 @@ public class CapturePicture extends AppCompatActivity {
                     @Override
                     public void onSuccess(Void aVoid) {
                         pd.dismiss();
-                        //Toast.makeText(MainActivity.this, "Upload successful", Toast.LENGTH_SHORT).show();
+                        lastFileName = fileName;
+                        statusTv.setText("picture uploaded");
                     }
                 })
                 .addOnFailureListener(new OnFailureListener() {
                     @Override
                     public void onFailure(@NonNull Exception e) {
                         pd.dismiss();
-                        //Toast.makeText(MainActivity.this, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        statusTv.setText("Upload failed: " + e.getMessage());
                     }
                 });
     }
 
     public void download(View view) {
+        if (lastFileName == null) {
+            statusTv.setText("picture havent been uploaded");
+            return;
+        }
+
+        statusTv.setText("loading picture");
+        DocumentReference docRef = FBref.refImages.document(lastFileName);
+        docRef.get().addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+            @Override
+            public void onSuccess(DocumentSnapshot docSnapshot) {
+                if (docSnapshot.exists()) {
+                    byte[] bytes = docSnapshot.getBlob("imageData").toBytes();
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    imageView.setImageBitmap(bitmap);
+                    statusTv.setText("picture loaded");
+                } else {
+                    statusTv.setText("picture not found");
+                }
+            }
+        }).addOnFailureListener(new OnFailureListener() {
+            @Override
+            public void onFailure(@NonNull Exception e) {
+                statusTv.setText("loading failed" + e.getMessage());
+            }
+        });
     }
 }
