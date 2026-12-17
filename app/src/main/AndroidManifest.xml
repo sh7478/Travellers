@@ -49,10 +49,14 @@
             android:name=".LocationService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location"></service>
+            android:foregroundServiceType="location" />
 
         <activity
             android:name=".CapturePicture"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".JSONLogic"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>
