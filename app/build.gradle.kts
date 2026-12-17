@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.firebase.database)
+    implementation(libs.firebase.firestore)
     implementation(libs.material)
     implementation(libs.play.services.maps)
     testImplementation(libs.junit)

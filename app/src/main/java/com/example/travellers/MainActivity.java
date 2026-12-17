@@ -58,4 +58,9 @@ public class MainActivity extends AppCompatActivity {
         Intent intent  = new Intent(this, TraceLocation.class);
         startActivity(intent);
     }
+
+    public void capturePic(View view) {
+        Intent intent  = new Intent(this, CapturePicture.class);
+        startActivity(intent);
+    }
 }

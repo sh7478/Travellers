@@ -28,6 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:onClick="capture"
             android:text="Take Picture" />
 
         <Space
@@ -40,6 +41,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:onClick="download"
             android:text="Download" />
 
         <Space
@@ -48,7 +50,7 @@
             android:layout_weight="1" />
 
         <TextView
-            android:id="@+id/textView2"
+            android:id="@+id/statusTv"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
